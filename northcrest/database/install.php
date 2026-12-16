@@ -215,10 +215,10 @@ CREATE TABLE IF NOT EXISTS notifications (
 SQL,
         'site_settings' => <<<'SQL'
 CREATE TABLE IF NOT EXISTS site_settings (
-    \`key\` VARCHAR(50) NOT NULL,
+    `key` VARCHAR(50) NOT NULL,
     value TEXT NOT NULL,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (\`key\`)
+    PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 SQL,
         'transaction_edits' => <<<'SQL'
@@ -281,9 +281,9 @@ function northcrestInstall(): void
     }
 
     $pdo->exec(
-        "INSERT INTO site_settings (\`key\`, value)
+        "INSERT INTO site_settings (`key`, value)
          VALUES ('whatsapp_number', '')
-         ON DUPLICATE KEY UPDATE \`key\` = VALUES(\`key\`)"
+         ON DUPLICATE KEY UPDATE `key` = VALUES(`key`)"
     );
     $pdo->exec(
         "INSERT INTO schema_migrations (version)
