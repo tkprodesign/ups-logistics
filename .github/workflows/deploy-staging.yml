@@ -1,6 +1,9 @@
 name: Deploy changed files to Velmora staging
 
 on:
+  push:
+    branches:
+      - staging/northcrest-preview
   workflow_dispatch:
 
 jobs:
