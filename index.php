@@ -1,396 +1,75 @@
-<?php
-include('./app.php');
-?>
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Veteran Logistics Group | Shipping, Tracking, Freight & Logistics Solutions</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
-    
-    
-    <link rel="stylesheet" href="/assets/stylesheets/main.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/assets/stylesheets/main.css'); ?>">
-    <link rel="stylesheet" href="/assets/stylesheets/home.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/assets/stylesheets/home.css'); ?>">
-    <link rel="stylesheet" href="/assets/stylesheets/ts/main.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/assets/stylesheets/ts/main.css'); ?>" media="screen and (max-width: 1120px)">
-    <link rel="stylesheet" href="/assets/stylesheets/ts/home.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/assets/stylesheets/ts/home.css'); ?>" media="screen and (max-width: 1120px)">
-    <link rel="stylesheet" href="/assets/stylesheets/ms/main.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/assets/stylesheets/ms/main.css'); ?>" media="screen and (max-width: 760px)">
-    <link rel="stylesheet" href="/assets/stylesheets/ms/home.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/assets/stylesheets/ms/home.css'); ?>" media="screen and (max-width: 760px)">
-
-    <link rel="shortcut icon" href="<?= htmlspecialchars(asset_url('/assets/images/branding/mark-only.png')); ?>" type="image/png">
-
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <script src="https://kit.fontawesome.com/79b279a6c9.js" crossorigin="anonymous"></script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1d2b">
+  <meta name="description" content="Northcrest Bank — a considered approach to everyday banking. Homepage concept preview.">
+  <title>Northcrest Bank — Banking with a clearer view</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#102432;--muted:#657783;--navy:#0b1d2b;--green:#a7d7b5;--lime:#d5ed9d;--paper:#f6f8f5;--white:#fff;--line:#e4eae5;--serif:Georgia,serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}.preview{background:#e8f2e9;color:#355a43;text-align:center;padding:9px 16px;font-size:12px;letter-spacing:.025em}
+    .wrap{width:min(1160px,calc(100% - 48px));margin:auto}.nav{height:86px;display:flex;align-items:center;justify-content:space-between;gap:30px}
+    .brand{display:flex;align-items:center;gap:12px;font:800 20px Manrope,sans-serif;letter-spacing:-.8px}.mark{width:38px;height:38px;border-radius:12px;background:var(--navy);display:grid;place-items:center;color:var(--lime);font:800 18px Manrope,sans-serif}
+    .links{display:flex;align-items:center;gap:34px;color:#52636d;font-size:13px}.nav-actions{display:flex;align-items:center;gap:22px;font-size:13px;font-weight:700}.login{color:var(--ink)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:14px 20px;border-radius:5px;background:var(--navy);color:#fff;font-size:13px;font-weight:700;transition:transform .2s,background .2s}.btn:hover{background:#18384a;transform:translateY(-2px)}.btn.light{background:var(--lime);color:var(--navy)}.btn.light:hover{background:#e4f4bd}
+    .hero{background:var(--navy);color:#fff;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:680px;height:680px;border:1px solid rgba(213,237,157,.13);border-radius:50%;right:-180px;top:-310px;box-shadow:0 0 0 70px rgba(213,237,157,.025),0 0 0 140px rgba(213,237,157,.02)}
+    .hero-inner{min-height:570px;display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:60px;padding-top:54px;padding-bottom:68px;position:relative;z-index:1}
+    .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2.2px;color:var(--green);font-weight:700}.hero h1{font:600 clamp(44px,5.3vw,70px)/1.07 Manrope,sans-serif;letter-spacing:-3.8px;margin:22px 0 22px;max-width:610px}.hero h1 em{font-family:var(--serif);font-weight:400;color:var(--lime)}.hero-copy{font-size:16px;line-height:1.8;color:#bdcbd0;max-width:470px;margin:0 0 32px}.hero-ctas{display:flex;gap:13px;align-items:center;flex-wrap:wrap}.text-link{font-size:13px;color:#dce6e5;padding:13px 8px}.text-link span{font-size:18px;margin-left:8px}
+    .visual{min-height:360px;position:relative;display:grid;place-items:center}.orb{position:absolute;width:350px;height:350px;border-radius:50%;background:linear-gradient(145deg,#d7edaa,#86c5a2 58%,#427e76);opacity:.95;right:30px;top:0}.orb:before{content:"";position:absolute;inset:23px;border:1px solid rgba(11,29,43,.22);border-radius:50%}.bank-card{position:relative;width:min(390px,100%);height:238px;border-radius:17px;background:linear-gradient(135deg,#f6f4df,#b8d8b8 75%,#8cb9a1);color:#102432;padding:26px;box-shadow:0 30px 65px rgba(0,0,0,.22);transform:rotate(-7deg);margin-top:35px}.card-top{display:flex;justify-content:space-between;align-items:center;font:800 15px Manrope}.chip{width:40px;height:30px;border:1px solid #81998d;border-radius:6px;margin-top:32px;background:linear-gradient(90deg,transparent 48%,#81998d 49%,transparent 52%),linear-gradient(0deg,transparent 48%,#81998d 49%,transparent 52%)}.card-bottom{position:absolute;left:26px;right:26px;bottom:23px;display:flex;justify-content:space-between;align-items:end}.card-number{font:500 13px Manrope;letter-spacing:2px}.card-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;opacity:.65}.card-name{font:700 12px Manrope;margin-top:5px}.card-mark{font:800 18px Manrope;letter-spacing:-1px}.float-note{position:absolute;right:-5px;bottom:14px;background:#fff;color:var(--ink);padding:16px 19px;border-radius:9px;box-shadow:0 16px 35px #06131e55;font-size:11px}.float-note strong{display:block;font:700 16px Manrope;margin-bottom:4px}
+    .trust{padding:35px 0;border-bottom:1px solid var(--line)}.trust-inner{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap}.trust-label{font-size:11px;color:#89969b;text-transform:uppercase;letter-spacing:1.4px}.trust-item{font:700 13px Manrope;color:#64747a}
+    .section{padding:100px 0}.section-head{max-width:620px;margin-bottom:45px}.section-head .eyebrow{color:#55866a}.section h2{font:600 clamp(32px,4vw,46px)/1.15 Manrope,sans-serif;letter-spacing:-1.8px;margin:15px 0}.section-head p{color:var(--muted);line-height:1.8;font-size:15px}
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.feature{background:#fff;border:1px solid var(--line);padding:30px 27px;min-height:220px}.feature-icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#edf5ed;color:#426e55;font-size:19px}.feature h3{font:700 17px Manrope;margin:23px 0 10px}.feature p{font-size:13px;line-height:1.75;color:var(--muted);margin:0}
+    .band{background:#eaf0e9;padding:76px 0}.band-inner{display:flex;justify-content:space-between;align-items:center;gap:35px}.band h2{font:600 clamp(28px,3.5vw,40px)/1.18 Manrope;letter-spacing:-1.5px;max-width:560px;margin:0}.band p{color:#63766b;font-size:14px;line-height:1.8;max-width:400px}
+    footer{background:var(--navy);color:#fff;padding:42px 0}.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.footer-note{font-size:11px;color:#a9b8bc;line-height:1.7;max-width:560px}.footer-brand{font:800 17px Manrope}
+    @media(max-width:800px){.links{display:none}.nav{height:72px}.hero-inner{grid-template-columns:1fr;gap:12px;padding-top:65px}.hero h1{letter-spacing:-2.5px}.visual{min-height:340px}.orb{right:50%;transform:translateX(50%);width:300px;height:300px}.bank-card{width:min(360px,90%);height:220px}.float-note{right:0;bottom:5px}.features{grid-template-columns:1fr}.section{padding:75px 0}.band-inner{display:block}.band p{margin:18px 0 25px}.nav-actions{gap:15px}.trust-inner{justify-content:center}.trust-label{width:100%;text-align:center}}
+    @media(max-width:430px){.wrap{width:min(100% - 34px,1160px)}.brand{font-size:17px}.nav-actions{font-size:12px}.nav-actions .btn{padding:12px 13px}.hero h1{font-size:45px}.hero-copy{font-size:14px}.visual{min-height:300px}.orb{width:260px;height:260px}.bank-card{height:190px;padding:20px}.chip{margin-top:20px}.card-bottom{left:20px;right:20px;bottom:18px}.float-note{font-size:10px;padding:12px}.float-note strong{font-size:14px}}
+  </style>
 </head>
 <body>
-<?php include("common-sections/header.html"); ?>
-<section class="hero">
-    <!-- DESKTOP CURVE -->
-    <div class="custom-shape-divider-bottom-1771138429">
-        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
-            <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
-        </svg>
-    </div>
-    <!-- TAB CURVE -->
-    <div class="custom-shape-divider-bottom-1771153755">
-        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
-            <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
-        </svg>
-    </div>
-    <!-- MOBILE CURVE -->
-    <div class="custom-shape-divider-bottom-1771153943">
-        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
-            <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
-        </svg>
-    </div>
-    <div class="swiper">
-        <div class="swiper-wrapper">
-            <div class="swiper-slide hero-1">
-                <div class="dark-bg"></div>
-                <div class="container">
-                    <div class="heading">
-                        <!-- <p class="pre-heading">Courier & Logistics Solution</p> -->
-                        <h1 class="main-heading">Reliable Logistics. Trusted Delivery. Serving Those Who <span class="accent">Served.</span> </h1>
-                        <p class="sub-heading">Veteran Logistics Group provides secure, fast, and reliable delivery solutions for veterans, their families, and government agencies, while operating within a broader carrier support network that includes UPS.</p>
-                    </div>
-                    <form class="c-t-a" action="/track/" method="get">
-                        <div class="input-box">
-                            <input type="text" name="id" placeholder="Tracking Number or InfoNoticeÂ®">
-                        </div>
-                        <button type="submit" class="pri">Track <span class="material-symbols-outlined">chevron_right</span></button>
-                    </form>
-                </div>
-            </div>
-            <div class="swiper-slide hero-2">
-                <div class="dark-bg"></div>
-                <div class="container">
-                    <div class="heading">
-                        <h1 class="main-heading">Engineered for Precision. <span class="accent">Built for Duty.</span></h1>
-                        <p class="sub-heading">A specialized courier division delivering disciplined logistics for official operations, secure transport, and mission-critical movements.</p>
-                    </div>
-                    <form class="c-t-a" action="/track/" method="get">
-                        <div class="input-box">
-                            <input type="text" name="id" placeholder="Tracking Number or InfoNoticeÂ®">
-                        </div>
-                        <button type="submit" class="pri">Track<span class="material-symbols-outlined">chevron_right</span></button>
-                    </form>
-                </div>
-            </div>
+  <div class="preview">CONCEPT PREVIEW · This is a design mockup, not a live or operating bank.</div>
+  <header class="wrap">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="Northcrest Bank home"><span class="mark">N</span><span>northcrest<span style="font-weight:500"> bank</span></span></a>
+      <div class="links"><a href="#personal">Personal</a><a href="#business">Business</a><a href="#approach">Our approach</a><a href="#support">Support</a></div>
+      <div class="nav-actions"><a class="login" href="#support">Sign in</a><a class="btn" href="#personal">Explore banking <span>↗</span></a></div>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div>
+          <div class="eyebrow">A clearer way forward</div>
+          <h1>Make room for what <em>matters.</em></h1>
+          <p class="hero-copy">A thoughtful approach to everyday money. Tools and guidance designed to help you move forward with greater clarity and confidence.</p>
+          <div class="hero-ctas"><a class="btn light" href="#personal">Discover personal banking <span>↗</span></a><a class="text-link" href="#business">For businesses <span>→</span></a></div>
         </div>
-    </div>
-</section>
-
-
-
-
-
-<section class="ups-branch-context">
-    <div class="container">
-        <div class="ups-branch-card">
-            <div class="content">
-                <p class="eyebrow">UPS Network Relationship</p>
-                <h2>Veteran Logistics Group Operates as a UPS Branch Service Partner</h2>
-                <p>
-                    Veteran Logistics Group serves as a UPS branch service partner, providing day-to-day customer support, shipment processing, and delivery coordination under UPS-aligned standards.
-                </p>
-                <p>
-                    This gives our customers branch-level help from a dedicated team while benefiting from UPS-compatible routing, tracking visibility, and dependable delivery coverage across domestic and international lanes.
-                </p>
-                <ul>
-                    <li>Official branch-style customer assistance for veterans, families, and agencies.</li>
-                    <li>UPS-aligned handling, tracking, and transit workflow standards.</li>
-                    <li>Reliable escalation paths through broader UPS support channels when required.</li>
-                </ul>
-            </div>
-            <div class="visual">
-                <img src="https://www.ups.com/assets/resources/webcontent/images/ups-logo.svg" alt="Official UPS logo">
-            </div>
+        <div class="visual" aria-hidden="true">
+          <div class="orb"></div>
+          <div class="bank-card">
+            <div class="card-top"><span>northcrest</span><span class="card-mark">N.</span></div>
+            <div class="chip"></div>
+            <div class="card-bottom"><div><div class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 2048</div><div class="card-label" style="margin-top:10px">Card member</div><div class="card-name">YOUR NAME HERE</div></div><div class="card-mark">NC</div></div>
+          </div>
+          <div class="float-note"><strong>Clarity, by design.</strong>Banking built around you.</div>
         </div>
-    </div>
-</section>
-
-
-<section class="why-choose-us editing">
-    <div class="container">
-        <div class="heading .heading-1">
-            <h2>Precision in Motion. Deliveries You Can Count On</h2>
-            <p>From urgent parcels to secure government deliveries, Veteran Logistics Group handles every shipment with <b>care, speed, and reliability</b>. Our team turns complex logistics into <b>smooth, dependable solutions</b>, so you can focus on what matters most.</p>
-        </div>
-        <div class="content">
-            <div class="col">
-                <h4>Operational Excellence</h4>
-                <p>Reliability. Every package is delivered efficiently, safely, and on schedule.</p>
-            </div>
-            <div class="col">
-                <h4>Time-Definite Logistics</h4>
-                <p>Punctuality. Every shipment arrives when expected, no exceptions.</p>
-            </div>
-            <div class="col">
-                <h4>Chain of Custody</h4>
-                <p>Security. Sensitive documents and valuable parcels are protected throughout every step.</p>
-            </div>
-            <div class="col">
-                <h4>Standardized Reliability</h4>
-                <p>Consistency. Every delivery follows a structured process, guaranteeing dependable results.</p>
-            </div>
-            <div class="col">
-                <h4>Network Optimization</h4>
-                <p>Precision. Deliveries follow a controlled, efficient process from pickup to drop-off.</p>
-            </div>
-            <div class="col">
-                <h4>Core Operational Mandate</h4>
-                <p>Professionalism. Discipline. Dedication. Safety and efficiency define every operation.</p>
-            </div>
-
-        </div>
-    </div>
-</section>
-
-
-
-
-
-<section class="tools">
-    <div class="container">
-        <div class="left"></div>
-        <div class="right">
-            <div class="heading">
-                <h2>Tools for Every Step of The Shipping Process</h2>
-                <img src="<?= htmlspecialchars(asset_url('/assets/images/home/mc5.jpg')); ?>" alt="shipping tools">
-                <p>Explore pricing, send off a batch shipment or change a delivery with our easy-to-use shipping tools.</p>
-                <a href="/shipping">See Shipping Tools<span class="material-symbols-outlined">chevron_right</span></a>
-            </div>
-        </div>
-    </div>
-</section>
-
-
-
-
-
-<section class="services-alt">
-    <div class="container">
-        <div class="heading">
-            <h2>Logistics Solutions for Veterans and Government Services</h2>
-            <p>From urgent parcels to critical government documents, Veteran Logistics Group delivers with precision, security, and discipline, with network support that includes UPS services where needed. Going the extra mile for those who served.</p>
-            <div class="toggle">
-                <button href="#" class="btn1 active">Business</button>
-                <button href="#" class="btn2">Personal</button>
-            </div>
-        </div>
-        <div class="content">
-            <!-- Business / Government Services -->
-            <div class="g1 active">
-                <div class="col">
-                    <h3>Government Logistics</h3>
-                    <p>Compliance & Security. Time-sensitive and confidential deliveries for government agencies & personnel.</p>
-                    <a href="/shipping">Start Order <span class="material-symbols-outlined">chevron_right</span></a>
-                </div>
-                <div class="col">
-                    <h3>Bulk & Scheduled Deliveries</h3>
-                    <p>Efficiency. Large shipments and recurring deliveries for organizations are executed seamlessly.</p>
-                    <a href="/shipping">Book Bulk <span class="material-symbols-outlined">chevron_right</span></a>
-                </div>
-                <div class="col">
-                    <h3>Inter-City & Regional Delivery</h3>
-                    <p>Coverage. Shipments reach cities and regions on schedule, supporting official operations.</p>
-                    <a href="/shipping">Ship Route <span class="material-symbols-outlined">chevron_right</span></a>
-                </div>
-                <div class="col">
-                    <h3>Document & Official Parcel Delivery</h3>
-                    <p>Confidentiality. Critical documents and packages are transported securely at every stage.</p>
-                    <a href="/shipping">Send Docs <span class="material-symbols-outlined">chevron_right</span></a>
-                </div>
-            </div>
-
-            <!-- Personal / Veteran & Family Services -->
-            <div class="g2">
-                <div class="col">
-                    <h3>Same-Day Delivery</h3>
-                    <p>Urgency. Critical packages for veterans and families are picked up and delivered the same day.</p>
-                    <a href="/shipping">Ship Today <span class="material-symbols-outlined">chevron_right</span></a>
-                </div>
-                <div class="col">
-                    <h3>Family Parcel Delivery</h3>
-                    <p>Care. Personal packages and parcels are handled safely, ensuring timely arrival to loved ones.</p>
-                    <a href="/shipping">Send Parcel <span class="material-symbols-outlined">chevron_right</span></a>
-                </div>
-                <div class="col">
-                    <h3>Assisted Pickup & Delivery</h3>
-                    <p>Convenience. Pickups and deliveries for elderly or mobility-challenged veterans are supported efficiently.</p>
-                    <a href="/shipping">Book Pickup <span class="material-symbols-outlined">chevron_right</span></a>
-                </div>
-                <div class="col">
-                    <h3>Event & Specialty Deliveries</h3>
-                    <p>Flexibility. Packages for personal events, celebrations, or special requests are managed with attention to detail.</p>
-                    <a href="/shipping">Ship Event <span class="material-symbols-outlined">chevron_right</span></a>
-                </div>
-            </div>
-        </div>
-
-    </div>
-</section>
-
-
-
-
-<section class="banner-1">
-    <div class="container">
-        <div class="left">
-            <h3>Save up to 65%* When You Ship International</h3>
-            <p>Start your discounted international shipment with this link to automatically apply discount code â€œGoIntL2026.â€</p>
-            <a href="#">*
-                <span class="txt">Terms and Conditions apply</span>
-                <span class="material-symbols-outlined icon">open_in_new</span>
-            </a>
-        </div>
-        <div class="right">
-            <a href="/shipping?coupon=GoIntL2026">Ship Here to Save<span class="material-symbols-outlined">chevron_right</span></a>
-        </div>
-    </div>
-</section>
-
-
-
-
-<section class="cards-container">
-    <div class="container">
-        <div class="heading heading-1-1-1">
-            <h2>World-Class Services You Can Count On</h2>
-            <p>Customer first, people led, innovation driven.</p>
-        </div>
-        <div class="content">
-            <div class="col">
-                <div class="img-wrapper">
-                    <img src="<?= htmlspecialchars(asset_url('/assets/images/home/cd1.jpg')); ?>" alt="Ship and Scale With High Standards">
-                </div>
-                <div class="card-content">
-                    <h4>Ship and Scale With High Standards</h3>
-                    <p>When demand grows, you need the right shipping partner. Luxury brand Anima Iris turned to a major carrier network to deliver around the globe.</p>
-                    <a target="_blank" href="https://about.ups.com/us/en/our-stories/customer-first/see-how-ups-delivers-for-one-luxury-bag-brand-crafted-by-african.html">
-                        <span class="text">See the Success Story</span>
-                        <span class="material-symbols-outlined icon">open_in_new</span>
-                    </a>
-                </div>
-            </div>
-            <div class="col">
-                <div class="img-wrapper">
-                    <img src="<?= htmlspecialchars(asset_url('/assets/images/home/cd2.jpg')); ?>" alt="5 Things Every Business Should Know About Returns">
-                </div>
-                <div class="card-content">
-                    <h4>5 Things Every Business Should Know About Returns</h4>
-                    <p>Yes, shoppers do read your return policy, and having a good one can make or break customer loyalty.</p>
-                    <a target="_blank" href="https://about.ups.com/us/en/our-stories/customer-first/5-things-every-business-should-know-about-returns-in-2025-and-be.html">
-                        <span class="text">Learn How</span>
-                        <span class="material-symbols-outlined icon">open_in_new</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-
-
-
-<section class="important-updates">
-    <div class="container">
-        <div class="heading heading-1-1">
-            <h2>Important Updates</h2>
-        </div>
-        <div class="content">
-            <details open>
-                <summary>
-                    Fuel Surcharge
-                    <span class="material-symbols-outlined accordion-icon">keyboard_arrow_down</span>
-                </summary>
-                <div class="inner-content">
-                    <p>Effective March 2, 2026, the U.S. International Ground Export Import Fuel Surcharge will change.</p>
-                    <a href="https://assets.ups.com/adobe/assets/urn:aaid:aem:13ea22a9-bd18-49ee-a87c-c3b6f761a002/original/as/us-domestic-fuel-flyer.pdf" target="_blank" rel="noopener noreferrer">Read More About the Rate Change <span class="material-symbols-outlined">open_in_new</span></a>
-                </div>
-            </details>
-
-            <details>
-                <summary>
-                    Information about Flight 2976 Accident
-                    <span class="material-symbols-outlined accordion-icon">chevron_right</span>
-                </summary>
-                <div class="inner-content">
-                    <p>Read more on the <a href="https://about.ups.com/us/en/newsroom/ups-aircraft-accident.html" target="_blank" rel="noopener noreferrer">UPS aircraft accident <span class="material-symbols-outlined">open_in_new</span></a></p>
-                </div>
-            </details>
-
-            <details>
-                <summary>
-                    Updated Tariff and Rate and Service Guides
-                    <span class="material-symbols-outlined accordion-icon">chevron_right</span>
-                </summary>
-                <div class="inner-content">
-                    <p>Carrier tariff, service guide, and network terms were updated effective January 26, 2026.</p>
-                    <a href="https://www.ups.com/us/en/support/shipping-support/shipping-costs-rates" target="_blank" rel="noopener noreferrer">View Guides <span class="material-symbols-outlined">open_in_new</span></a>
-                </div>
-            </details>
-
-            <details>
-                <summary>
-                    Domestic Fuel Surcharge
-                    <span class="material-symbols-outlined accordion-icon">chevron_right</span>
-                </summary>
-                <div class="inner-content">
-                    <p>Effective January 5, 2026, the U.S. Ground Domestic and the UPS Ground SaverÂ® Fuel Surcharge will change. <a href="https://assets.ups.com/adobe/assets/urn:aaid:aem:13ea22a9-bd18-49ee-a87c-c3b6f761a002/original/as/us-domestic-fuel-flyer.pdf" target="_blank" rel="noopener noreferrer">Read More About the Rate Change <span class="material-symbols-outlined">open_in_new</span></a></p>
-                </div>
-            </details>
-
-            <details>
-                <summary>
-                    Effective January 26, 2026: Large Package and Additional Handling Changes
-                    <span class="material-symbols-outlined accordion-icon">chevron_right</span>
-                </summary>
-                <div class="inner-content">
-                    <p>Changes previously scheduled for December 22, 2025, have been delayed until January 26, 2026...</p>
-                </div>
-            </details>
-
-            <details>
-                <summary>
-                    Demand Surcharge Update
-                    <span class="material-symbols-outlined accordion-icon">chevron_right</span>
-                </summary>
-                <div class="inner-content">
-                    <p>Updated Demand Surcharge information is now available for review... effective September 28, 2025.</p>
-                    <a href="https://assets.ups.com/adobe/assets/urn:aaid:aem:2c542692-de10-4fa3-b507-3b4f181e0953/original/as/demand-surcharges-us-en.pdf" target="_blank" rel="noopener noreferrer">Read more on applicable Demand Surcharges <span class="material-symbols-outlined">open_in_new</span></a>
-                </div>
-            </details>
-
-            <details>
-                <summary>
-                    Learn More About Recent Trade Policy and Tariff Changes
-                    <span class="material-symbols-outlined accordion-icon">chevron_right</span>
-                </summary>
-                <div class="inner-content">
-                    <p>Weâ€™ll help you stay informed about the <a href="https://www.ups.com/us/en/shipping/international-shipping/tariffs" target="_blank" rel="noopener noreferrer">impacts of the new tariffs <span class="material-symbols-outlined">open_in_new</span></a></p>
-                </div>
-            </details>
-        </div>
-    </div>
-</section>
-
-
-
-
-
-<?php include("common-sections/footer.html"); ?>
-
-
-
-
-
-<!-- Scripts -->
-<script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
-<script src="/assets/scripts/home.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/assets/scripts/home.js'); ?>"></script>
+      </div>
+    </section>
+    <section class="trust"><div class="wrap trust-inner"><span class="trust-label">A considered banking experience</span><span class="trust-item">Everyday banking</span><span class="trust-item">Business solutions</span><span class="trust-item">Digital-first access</span><span class="trust-item">Human support</span></div></section>
+    <section class="section wrap" id="personal">
+      <div class="section-head"><div class="eyebrow">Banking that fits real life</div><h2>Simple by nature. Thoughtful by design.</h2><p>From everyday spending to longer-term plans, the right financial tools should feel clear, useful and easy to navigate.</p></div>
+      <div class="features">
+        <article class="feature"><div class="feature-icon">↗</div><h3>Everyday accounts</h3><p>A straightforward place to organise your day-to-day finances and keep your plans moving.</p></article>
+        <article class="feature" id="business"><div class="feature-icon">⌘</div><h3>Business banking</h3><p>Practical financial tools shaped around the needs of founders, teams and growing businesses.</p></article>
+        <article class="feature" id="approach"><div class="feature-icon">◎</div><h3>Digital convenience</h3><p>A clean, considered digital experience that puts useful information within easier reach.</p></article>
+      </div>
+    </section>
+    <section class="band" id="support"><div class="wrap band-inner"><div><div class="eyebrow" style="color:#55866a;margin-bottom:16px">Your next chapter</div><h2>Good decisions start with a clearer picture.</h2></div><div><p>Explore a banking experience built to make the important things feel a little more straightforward.</p><a class="btn" href="#personal">Explore the concept <span>↗</span></a></div></div></section>
+  </main>
+  <footer><div class="wrap footer-inner"><div class="footer-brand">northcrest bank</div><div class="footer-note">Concept preview only. Northcrest Bank is presented here as a website design concept. No banking, account, payment, deposit, lending or financial services are offered through this page.</div><div class="footer-note">© <span id="year"></span> Northcrest Bank · Preview</div></div></footer>
+  <script>document.getElementById("year").textContent=new Date().getFullYear();</script>
 </body>
 </html>
