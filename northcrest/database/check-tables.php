@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 /**
  * Northcrest database table diagnostic.
+ * Deployment verification: 2026-12-17.
  * Read-only: lists table names only and is locked to the Northcrest database.
  * Remove this file after the connection check is complete.
  */
