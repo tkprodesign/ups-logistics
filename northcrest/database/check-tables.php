@@ -7,9 +7,9 @@ declare(strict_types=1);
  * Read-only: lists table names only; never creates, changes, or deletes data.
  */
 
-const NORTHCREST_DB_HOST = 'sql300.byethost18.com';
+const NORTHCREST_DB_HOST = 'sql201.byethost4.com';
 const NORTHCREST_DB_NAME = 'b4_41126489_nfc';
-const NORTHCREST_DB_USER = 'b18_41230477';
+const NORTHCREST_DB_USER = 'b4_41126489';
 const NORTHCREST_DB_PASS = 'REPLACE_WITH_NORTHCREST_DATABASE_PASSWORD';
 
 header('Content-Type: text/plain; charset=utf-8');
