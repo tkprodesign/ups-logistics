@@ -31,18 +31,22 @@ function northcrestConfig(): array
 
 function northcrestAuthorize(array $config): void
 {
-    if (PHP_SAPI === 'cli') {
-        return;
-    }
-
+    if (PHP_SAPI === 'cli') return;
     $expected = (string)($config['install_key'] ?? '');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        header('Content-Type: text/html; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo '<!doctype html><meta name="viewport" content="width=device-width"><title>Northcrest setup</title><style>body{background:#0b1018;color:#eee;font:16px system-ui;max-width:620px;margin:50px auto;padding:20px}main{background:#121b28;padding:25px;border:1px solid #345;border-radius:12px}input{display:block;width:100%;padding:12px;margin:12px 0;background:#0b1018;color:white;border:1px solid #567;box-sizing:border-box}button{padding:12px 18px;background:#f28a24;border:0;border-radius:7px;font-weight:bold}.warn{color:#ffb86b}</style><main><h1>Northcrest Database Setup</h1><p>This protected setup creates/verifies the 12 Northcrest tables. Existing records are preserved.</p>';
+        if ($expected === '') echo '<p class="warn">NORTHCREST_INSTALL_KEY is not configured in the private server configuration.</p>';
+        else echo '<form method="post"><label>Private installer key<input type="password" name="install_key" required autocomplete="current-password"></label><button type="submit">Create / Verify Tables</button></form>';
+        echo '</main>';
+        exit;
+    }
     $provided = (string)($_POST['install_key'] ?? '');
-
-    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' ||
-        $expected === '' || $provided === '' || !hash_equals($expected, $provided)) {
+    if ($expected === '' || $provided === '' || !hash_equals($expected, $provided)) {
         http_response_code(403);
         header('Content-Type: text/plain; charset=utf-8');
-        exit('Forbidden. A valid private installer key submitted by POST is required.');
+        exit('Forbidden: private installer key is missing or invalid.');
     }
 }
 
@@ -246,6 +250,28 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
     PRIMARY KEY (version)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 SQL,
+        'sync_activity_logs' => <<<'SQL'
+CREATE TABLE IF NOT EXISTS sync_activity_logs (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    sync_type ENUM('automatic','manual') NOT NULL,
+    status ENUM('running','success','failed','conflict') NOT NULL DEFAULT 'running',
+    started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at DATETIME NULL,
+    files_updated INT UNSIGNED NOT NULL DEFAULT 0,
+    files_added INT UNSIGNED NOT NULL DEFAULT 0,
+    files_deleted INT UNSIGNED NOT NULL DEFAULT 0,
+    files_conflicted INT UNSIGNED NOT NULL DEFAULT 0,
+    commit_sha CHAR(40) NULL,
+    commit_url VARCHAR(500) NULL,
+    summary TEXT NULL,
+    error_details TEXT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_sync_activity_started (started_at),
+    KEY idx_sync_activity_type_started (sync_type, started_at),
+    KEY idx_sync_activity_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+SQL,
     ];
 }
 
@@ -276,30 +302,40 @@ function northcrestInstall(): void
     $pdo->exec('SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci');
 
     $tables = northcrestSchema();
-    foreach ($tables as $sql) {
-        $pdo->exec($sql);
+    $results = [];
+    foreach ($tables as $name => $sql) {
+        try {
+            $pdo->exec($sql);
+            $verify = $pdo->prepare('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?');
+            $verify->execute([$name]);
+            $exists = (int)$verify->fetchColumn() === 1;
+            $results[] = ['name' => $name, 'status' => $exists ? 'SUCCESS' : 'FAILED', 'detail' => $exists ? 'Table verified.' : 'Table not found after creation.'];
+        } catch (Throwable $error) {
+            $results[] = ['name' => $name, 'status' => 'FAILED', 'detail' => $error->getMessage()];
+        }
     }
 
-    $pdo->exec(
-        "INSERT INTO site_settings (`key`, value)
-         VALUES ('whatsapp_number', '')
-         ON DUPLICATE KEY UPDATE `key` = VALUES(`key`)"
-    );
-    $pdo->exec(
-        "INSERT INTO schema_migrations (version)
-         VALUES ('northcrest_mysql_core_001')
-         ON DUPLICATE KEY UPDATE version = VALUES(version)"
-    );
-
-    header('Content-Type: text/plain; charset=utf-8');
-    echo "Northcrest MySQL schema installation completed.\n";
-    echo "Database: {$database}\n";
-    echo "Tables checked/created (" . count($tables) . "):\n";
-    foreach (array_keys($tables) as $table) {
-        echo " - {$table}\n";
+    $allSucceeded = count(array_filter($results, static fn(array $row): bool => $row['status'] === 'SUCCESS')) === count($tables);
+    if ($allSucceeded) {
+        $pdo->exec("INSERT INTO site_settings (`key`, value) VALUES ('whatsapp_number', '') ON DUPLICATE KEY UPDATE `key` = VALUES(`key`)");
+        $pdo->exec("INSERT INTO schema_migrations (version) VALUES ('northcrest_mysql_core_001') ON DUPLICATE KEY UPDATE version = VALUES(version)");
+        $results[] = ['name' => 'Schema migration marker', 'status' => 'SUCCESS', 'detail' => 'northcrest_mysql_core_001 recorded.'];
     }
-    echo "\nNo existing rows were deleted.\n";
-    echo "Remove or disable this installer after successful execution.\n";
+
+    if (PHP_SAPI === 'cli') {
+        echo "Northcrest schema setup " . ($allSucceeded ? "completed" : "completed with errors") . ".\n";
+        foreach ($results as $row) echo $row['status'] . " - " . $row['name'] . ": " . $row['detail'] . "\n";
+    } else {
+        if (!$allSucceeded) http_response_code(500);
+        header('Content-Type: text/html; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo '<!doctype html><meta name="viewport" content="width=device-width"><title>Northcrest setup results</title><style>body{background:#0b1018;color:#eee;font:15px system-ui;max-width:850px;margin:35px auto;padding:16px}main{background:#121b28;padding:24px;border:1px solid #345;border-radius:12px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #345}.ok{color:#55d69a}.bad{color:#ff8585}.muted{color:#9aabc0}</style><main><h1>Northcrest database setup</h1><p class="muted">Database: ' . htmlspecialchars($database, ENT_QUOTES, 'UTF-8') . '</p><table><tr><th>Table</th><th>Status</th><th>Details</th></tr>';
+        foreach ($results as $row) {
+            $ok = $row['status'] === 'SUCCESS';
+            echo '<tr><td>' . htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8') . '</td><td class="' . ($ok ? 'ok' : 'bad') . '">' . $row['status'] . '</td><td>' . htmlspecialchars($row['detail'], ENT_QUOTES, 'UTF-8') . '</td></tr>';
+        }
+        echo '</table><p>' . ($allSucceeded ? 'All 12 tables verified. Existing records were preserved.' : 'Some tables failed. Check the hosting PHP error log.') . '</p></main>';
+    }
 }
 
 try {
