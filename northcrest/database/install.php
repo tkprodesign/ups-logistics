@@ -21,9 +21,9 @@ function northcrestConfig(): array
     }
 
     return [
-        'host' => getenv('NORTHCREST_DB_HOST') ?: '',
-        'name' => getenv('NORTHCREST_DB_NAME') ?: '',
-        'user' => getenv('NORTHCREST_DB_USER') ?: '',
+        'host' => getenv('NORTHCREST_DB_HOST') ?: 'sql201.byethost4.com',
+        'name' => getenv('NORTHCREST_DB_NAME') ?: 'b4_41126489_nfc',
+        'user' => getenv('NORTHCREST_DB_USER') ?: 'b4_41126489',
         'pass' => getenv('NORTHCREST_DB_PASS') ?: '',
         'install_key' => getenv('NORTHCREST_INSTALL_KEY') ?: '',
     ];
