@@ -1,0 +1,5 @@
+# Block all direct HTTP access to Northcrest private configuration.
+Require all denied
+<IfModule mod_access_compat.c>
+  Deny from all
+</IfModule>
