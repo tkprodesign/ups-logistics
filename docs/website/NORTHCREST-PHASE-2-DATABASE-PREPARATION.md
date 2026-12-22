@@ -56,24 +56,34 @@ The SQL intentionally uses plain `CREATE TABLE`, not `CREATE TABLE IF NOT EXISTS
 
 The rollback reference drops only the seven new KYC tables and removes the migration marker. It is destructive to KYC data and must never be run without explicit approval, a verified backup, and a retention check.
 
-## 5. Pre-execution checks still required
+## 5. Live compatibility preflight (22 December 2026)
 
-These have not been established by the metadata-only Phase 1 audit:
+The protected preflight was submitted against the intended staging database. It confirmed:
 
-- Exact MySQL/MariaDB server version and SQL mode.
-- A fresh database backup and proof that it can be restored.
-- Whether the hosting account permits a reliable backup/export and sufficient private file storage.
-- Whether the live `users.id` and all referenced IDs remain `CHAR(36)` with matching character set/collation (the installer defines this; a final live-column comparison is required immediately before execution).
-- Whether the live database already contains any name collisions or post-audit schema changes.
+- MariaDB `11.8.10` and PHP `8.4.29`.
+- The connected database identity is `b4_41126489_nfc`.
+- `users.id` is `CHAR(36) NOT NULL`, primary key, `utf8mb4_unicode_ci`.
+- `schema_migrations.version` is `VARCHAR(100) NOT NULL`, primary key, `utf8mb4_unicode_ci`; `applied_at` is `DATETIME NOT NULL`.
+- All 12 existing tables use InnoDB and `utf8mb4_unicode_ci`.
+- The server-level default charset is `latin1`, but the live tables and all migration-created tables explicitly use `utf8mb4`; the migration does not rely on the server default.
+- SQL mode was reported empty. The migration uses no SQL-mode-dependent features.
+
+The migration's seven child tables explicitly set `DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`; their `CHAR(36)` foreign-key columns therefore match the live `users.id` definition. The migration marker insert was also hardened to provide `applied_at` explicitly rather than relying on a column default.
+
+## 6. Pre-execution checks still required
+
+- A fresh database export and a demonstrated restore test. ByetHost's published terms place backup responsibility on the account holder and state that it does not provide restores from its archives; the export/restore path must therefore be independently verified before DDL. See [ByetHost backup terms](https://byet.host/terms-of-service).
+- Whether the hosting account provides a suitable private storage location for KYC documents and sufficient quota.
 - Approved KYC field requirements, document-side rules, retention policy, and reviewer permission model.
+- A final check for name collisions or schema changes immediately before execution.
 
-## 6. Execution boundary
+## 7. Execution boundary
 
 No database connection, DDL, installer, migration, rollback, live file upload, or production deployment was performed as part of Phase 2 preparation.
 
 Before execution, obtain explicit approval after reviewing this migration and confirming the backup and preflight checks. Run only against the Northcrest staging database first. Never point this migration at the VLG database or production without separate authorization.
 
-## 7. Files
+## 8. Files
 
 - `northcrest/database/.private/migrations/20261222_northcrest_kyc_001.sql`
 - `northcrest/database/.private/migrations/20261222_northcrest_kyc_001_rollback.sql`
