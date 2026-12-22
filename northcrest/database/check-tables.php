@@ -143,6 +143,12 @@ try {
         throw new RuntimeException('Connected database identity did not pass the Northcrest safety check.');
     }
 
+    // Phase 2 preflight: server compatibility and exact foreign-key target metadata.
+    $serverVersion = (string)$pdo->query('SELECT VERSION()')->fetchColumn();
+    $serverSqlMode = (string)$pdo->query('SELECT @@sql_mode')->fetchColumn();
+    $serverCharset = (string)$pdo->query('SELECT @@character_set_server')->fetchColumn();
+    $serverCollation = (string)$pdo->query('SELECT @@collation_server')->fetchColumn();
+    $fkPreflight = $pdo->query("SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, CHARACTER_SET_NAME, COLLATION_NAME, IS_NULLABLE, COLUMN_KEY FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND ((TABLE_NAME = 'users' AND COLUMN_NAME = 'id') OR (TABLE_NAME = 'schema_migrations' AND COLUMN_NAME IN ('version','applied_at'))) ORDER BY TABLE_NAME, ORDINAL_POSITION")->fetchAll();
     $tables = $pdo->query(
         'SELECT TABLE_NAME, ENGINE, TABLE_ROWS, TABLE_COLLATION
          FROM information_schema.TABLES
@@ -201,6 +207,16 @@ try {
     }
     $body .= '</div><p class="muted" style="margin:14px 0 0">Indexes: ' . $totalIndexes . ' · Estimated rows across tables: ' . number_format($estimatedRows) . ' · Row counts are storage-engine estimates, not exact COUNT(*) results.</p></section>';
 
+    $body .= '<section class="panel"><h2>Phase 2 compatibility preflight</h2><div class="grid">';
+    $preflightMetrics = [['MySQL / MariaDB', $serverVersion], ['PHP runtime', PHP_VERSION], ['Server charset', $serverCharset], ['Server collation', $serverCollation]];
+    foreach ($preflightMetrics as [$label, $value]) {
+        $body .= '<div class="metric"><small>' . h($label) . '</small><strong style="font-size:14px;overflow-wrap:anywhere">' . h($value !== '' ? $value : 'Not reported') . '</strong></div>';
+    }
+    $body .= '</div><h3 style="margin-top:18px">Foreign-key target and migration marker columns</h3><table><thead><tr><th>Table</th><th>Column</th><th>Type</th><th>Charset / collation</th><th>Null</th><th>Key</th></tr></thead><tbody>';
+    foreach ($fkPreflight as $column) {
+        $body .= '<tr><td><code>' . h((string)$column['TABLE_NAME']) . '</code></td><td><code>' . h((string)$column['COLUMN_NAME']) . '</code></td><td>' . h((string)$column['COLUMN_TYPE']) . '</td><td>' . h((string)($column['CHARACTER_SET_NAME'] ?? '—')) . ' / ' . h((string)($column['COLLATION_NAME'] ?? '—')) . '</td><td>' . h((string)$column['IS_NULLABLE']) . '</td><td>' . h((string)$column['COLUMN_KEY']) . '</td></tr>';
+    }
+    $body .= '</tbody></table><p class="muted">SQL mode: ' . h($serverSqlMode !== '' ? $serverSqlMode : '(empty)') . '</p></section>';
     $body .= '<section class="panel"><h2>Core schema comparison</h2><table><thead><tr><th>Expected Northcrest table</th><th>Live status</th></tr></thead><tbody>';
     foreach (NORTHCREST_CORE_TABLES as $name) {
         $exists = in_array($name, $actualNames, true);
