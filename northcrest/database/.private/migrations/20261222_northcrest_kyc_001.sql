@@ -110,5 +110,5 @@ CREATE TABLE kyc_review_events (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Record the version only after all seven CREATE TABLE statements succeed.
-INSERT INTO schema_migrations (version)
-VALUES ('northcrest_kyc_001');
+INSERT INTO schema_migrations (version, applied_at)
+VALUES ('northcrest_kyc_001', CURRENT_TIMESTAMP);
