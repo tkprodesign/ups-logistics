@@ -39,7 +39,7 @@ try {
     ]);
     $db=(string)$pdo->query('SELECT DATABASE()')->fetchColumn();
     if ($db!==EXPECTED_DB) throw new RuntimeException('Connected database identity mismatch.');
-    $meta=$pdo->query("SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,CHARACTER_SET_NAME,COLLATION_NAME,IS_NULLABLE,COLUMN_KEY,EXTRA FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ((TABLE_NAME='users' AND COLUMN_NAME='id') OR (TABLE_NAME='schema_migrations' AND COLUMN_NAME IN ('version','applied_at'))) ORDER BY TABLE_NAME,ORDINAL_POSITION")->fetchAll();
+    $meta=$pdo->query("SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,CHARACTER_SET_NAME,COLLATION_NAME,IS_NULLABLE,COLUMN_KEY,EXTRA,COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ((TABLE_NAME='users' AND COLUMN_NAME='id') OR (TABLE_NAME='schema_migrations' AND COLUMN_NAME IN ('version','applied_at'))) ORDER BY TABLE_NAME,ORDINAL_POSITION")->fetchAll();
     $server=[
         'Database'=>$db,
         'Server version'=>(string)$pdo->query('SELECT VERSION()')->fetchColumn(),
@@ -51,8 +51,8 @@ try {
     $tables=$pdo->query("SELECT TABLE_NAME,ENGINE,TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME")->fetchAll();
     $body='<p>Read-only metadata results. No customer rows were selected or changed.</p><table><tr><th>Check</th><th>Value</th></tr>';
     foreach($server as $k=>$v) $body.='<tr><td>'.htmlspecialchars($k,ENT_QUOTES,'UTF-8').'</td><td><code>'.htmlspecialchars($v,ENT_QUOTES,'UTF-8').'</code></td></tr>';
-    $body.='</table><h2>Critical column definitions</h2><table><tr><th>Table</th><th>Column</th><th>Type</th><th>Charset / collation</th><th>Null</th><th>Key</th><th>Extra</th></tr>';
-    foreach($meta as $m) $body.='<tr><td>'.htmlspecialchars($m['TABLE_NAME'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars($m['COLUMN_NAME'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars($m['COLUMN_TYPE'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars((string)$m['CHARACTER_SET_NAME'].' / '.(string)$m['COLLATION_NAME'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars($m['IS_NULLABLE'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars($m['COLUMN_KEY'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars($m['EXTRA'],ENT_QUOTES,'UTF-8').'</td></tr>';
+    $body.='</table><h2>Critical column definitions</h2><table><tr><th>Table</th><th>Column</th><th>Type</th><th>Charset / collation</th><th>Null</th><th>Key</th><th>Extra</th><th>Default</th></tr>';
+    foreach($meta as $m) $body.='<tr><td>'.htmlspecialchars($m['TABLE_NAME'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars($m['COLUMN_NAME'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars($m['COLUMN_TYPE'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars((string)$m['CHARACTER_SET_NAME'].' / '.(string)$m['COLLATION_NAME'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars($m['IS_NULLABLE'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars($m['COLUMN_KEY'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars($m['EXTRA'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars((string)($m['COLUMN_DEFAULT'] ?? 'NULL'),ENT_QUOTES,'UTF-8').'</td></tr>';
     $body.='</table><h2>Live tables and engines</h2><table><tr><th>Table</th><th>Engine</th><th>Collation</th></tr>';
     foreach($tables as $t) $body.='<tr><td>'.htmlspecialchars($t['TABLE_NAME'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars((string)$t['ENGINE'],ENT_QUOTES,'UTF-8').'</td><td>'.htmlspecialchars((string)$t['TABLE_COLLATION'],ENT_QUOTES,'UTF-8').'</td></tr>';
     $body.='</table><p>Audit boundary: DATABASE() and information_schema metadata only. No schema writes, data reads, installer or migration executed.</p>';
