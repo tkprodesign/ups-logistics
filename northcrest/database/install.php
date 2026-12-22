@@ -11,8 +11,10 @@ const NORTHCREST_EXPECTED_DATABASE = 'b4_41126489_nfc';
 
 function northcrestConfig(): array
 {
-    $path = getenv('NORTHCREST_DB_CONFIG');
-    if ($path && is_file($path)) {
+    // Northcrest-only private config inside this site's htdocs tree.
+    // The .private directory is denied by its own .htaccess file.
+    $path = getenv('NORTHCREST_DB_CONFIG') ?: __DIR__ . '/.private/northcrest-private.php';
+    if (is_file($path)) {
         $config = require $path;
         if (!is_array($config)) {
             throw new RuntimeException('Private database config must return an array.');
