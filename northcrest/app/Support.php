@@ -19,14 +19,14 @@ function nfc_config(): array
     }
 
     $config = array_merge([
-        'db_host' => getenv('NORTHCREST_DB_HOST') ?: '',
-        'db_name' => getenv('NORTHCREST_DB_NAME') ?: '',
-        'db_user' => getenv('NORTHCREST_DB_USER') ?: '',
-        'db_pass' => getenv('NORTHCREST_DB_PASS') ?: '',
-        'app_url' => '',
-        'mail_from' => '',
-        'mail_from_name' => 'Northcrest Bank',
-        'upload_max_bytes' => 5242880,
+        'db_host' => getenv('NORTHCREST_DB_HOST') ?: ($loaded['db_host'] ?? $loaded['host'] ?? ''),
+        'db_name' => getenv('NORTHCREST_DB_NAME') ?: ($loaded['db_name'] ?? $loaded['name'] ?? ''),
+        'db_user' => getenv('NORTHCREST_DB_USER') ?: ($loaded['db_user'] ?? $loaded['user'] ?? ''),
+        'db_pass' => getenv('NORTHCREST_DB_PASS') ?: ($loaded['db_pass'] ?? $loaded['pass'] ?? ''),
+        'app_url' => getenv('NORTHCREST_APP_URL') ?: ($loaded['app_url'] ?? ''),
+        'mail_from' => getenv('NORTHCREST_MAIL_FROM') ?: ($loaded['mail_from'] ?? ''),
+        'mail_from_name' => $loaded['mail_from_name'] ?? 'Northcrest Bank',
+        'upload_max_bytes' => $loaded['upload_max_bytes'] ?? 5242880,
     ], $loaded);
 
     if (($config['db_name'] ?? '') !== 'b4_41126489_nfc') {
@@ -131,7 +131,13 @@ function nfc_take_flash(): ?array
 
 function nfc_redirect(string $route): void
 {
-    header('Location: ?r=' . rawurlencode($route), true, 303);
+    $parts = explode('&', $route, 2);
+    $url = '?r=' . rawurlencode($parts[0]);
+    if (isset($parts[1])) {
+        parse_str($parts[1], $query);
+        $url .= '&' . http_build_query($query);
+    }
+    header('Location: ' . $url, true, 303);
     exit;
 }
 
