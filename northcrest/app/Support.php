@@ -8,7 +8,7 @@ function nfc_config(): array
         return $config;
     }
 
-    $path = getenv('NORTHCREST_APP_CONFIG') ?: dirname(__DIR__) . '/private/config.php';
+    $path = getenv('NORTHCREST_APP_CONFIG') ?: dirname(__DIR__) . '/database/.private/northcrest-private.php';
     if (!is_file($path)) {
         throw new RuntimeException('Northcrest private application configuration is missing.');
     }
