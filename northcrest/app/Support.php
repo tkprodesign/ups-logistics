@@ -65,9 +65,19 @@ function nfc_db(): PDO
 
 function nfc_start_session(): void
 {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: no-referrer');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'");
+    header('Cache-Control: no-store, private');
+    header('Pragma: no-cache');
+
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
     $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
     session_set_cookie_params([
         'lifetime' => 0,
@@ -179,11 +189,11 @@ function nfc_require_admin(): array
 function nfc_send_email(string $to, string $subject, string $body): bool
 {
     $c = nfc_config();
-    if (empty($c['mail_from']) || !function_exists('mail')) {
+    $from = (string) ($c['mail_from'] ?? '');
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL) || !filter_var($from, FILTER_VALIDATE_EMAIL) || !function_exists('mail')) {
         return false;
     }
     $fromName = str_replace(["\r", "\n", '"'], '', (string) ($c['mail_from_name'] ?? 'Northcrest Bank'));
-    $from = (string) $c['mail_from'];
     $headers = [
         'MIME-Version: 1.0',
         'Content-Type: text/plain; charset=UTF-8',
