@@ -121,7 +121,7 @@ try {
             nfc_redirect('login');
         }
         $email = (string) ($_SESSION['pending_verification_email'] ?? '');
-        $content = '<section class="panel narrow"><h1 class="page-title">Verify your email</h1><p class="muted">Enter the six-digit code sent to your email address.</p><form method="post">' . nfc_csrf_field() . nfc_input('email', 'Email address', $email, 'email', true) . nfc_input('code', 'Six-digit code', '', 'text', true) . '<button class="button">Verify email</button></form></section>';
+        $content = '<section class="panel narrow"><h1 class="page-title">Verify your email</h1><p class="muted">Enter the six-digit code sent to your email address.</p><form method="post">' . nfc_csrf_field() . nfc_input('email', 'Email address', $email, 'email', true) . nfc_input('code', 'Six-digit code', '', 'text', true) . '<button class="button">Verify email</button></form><form method="post" action="?r=resend-verification">' . nfc_csrf_field() . '<input type="hidden" name="email" value="' . nfc_e($email) . '"><button class="button secondary">Send a new code</button></form></section>';
         nfc_render('Verify email', $content);
     } elseif ($route === 'login') {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -236,7 +236,7 @@ try {
 } catch (Throwable $e) {
     if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['POST'], true) && session_status() === PHP_SESSION_ACTIVE) {
         nfc_flash('error', $e->getMessage());
-        $fallback = isset($_POST['application_id']) ? 'admin-view&id=' . rawurlencode((string) $_POST['application_id']) : (isset($_POST['step']) ? 'onboarding&step=' . (int) $_POST['step'] : 'home');
+        $currentRoute = (string) ($_GET['r'] ?? 'home');\n        if (isset($_POST['application_id'])) {\n            $fallback = 'admin-view&id=' . rawurlencode((string) $_POST['application_id']);\n        } elseif (isset($_POST['step'])) {\n            $fallback = 'onboarding&step=' . (int) $_POST['step'];\n        } elseif (in_array($currentRoute, ['signup', 'login', 'verify-email', 'resend-verification'], true)) {\n            $fallback = $currentRoute === 'resend-verification' ? 'verify-email' : $currentRoute;\n        } elseif (in_array($currentRoute, ['upload-document'], true)) {\n            $fallback = 'onboarding&step=5';\n        } elseif (in_array($currentRoute, ['submit-application', 'admin-document-status', 'admin-decision'], true)) {\n            $fallback = $currentRoute === 'submit-application' ? 'dashboard' : 'admin';\n        } else {\n            $fallback = 'home';\n        }
         nfc_redirect($fallback);
     }
     http_response_code(http_response_code() >= 400 ? http_response_code() : 503);
