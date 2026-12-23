@@ -1,2 +1,10 @@
+# Northcrest private configuration and customer uploads
+/northcrest/database/.private/northcrest-private.php
+/northcrest/private/config.php
+/northcrest/storage/kyc/*
+!/northcrest/storage/kyc/.htaccess
+!/northcrest/storage/kyc/.gitkeep
 
-
+# Local runtime files
+.env
+*.log
