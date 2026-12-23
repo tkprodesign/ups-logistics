@@ -21,11 +21,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up PHP
-        uses: shivammathava/setup-php@v2
-        with:
-          php-version: "8.2"
-          extensions: fileinfo, mbstring, pdo_mysql
+      - name: Install PHP CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-mbstring php-mysql
       - name: Lint Northcrest PHP files
         run: |
+          php -v
           find northcrest -type f -name '*.php' -print0 | xargs -0 -n1 php -l
