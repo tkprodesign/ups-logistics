@@ -10,3 +10,7 @@ RewriteRule ^ index.php [QSA,L]
 <FilesMatch "^(composer\.(json|lock)|\.env|.*\.log)$">
 Require all denied
 </FilesMatch>
+
+<Files "README.md">
+Require all denied
+</Files>
