@@ -190,18 +190,69 @@ function nfc_require_admin(): array
 
 function nfc_send_email(string $to, string $subject, string $body): bool
 {
-    $c = nfc_config();
-    $from = (string) ($c['mail_from'] ?? '');
-    if (!filter_var($to, FILTER_VALIDATE_EMAIL) || !filter_var($from, FILTER_VALIDATE_EMAIL) || !function_exists('mail')) {
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL) || !function_exists('curl_init')) {
         return false;
     }
-    $fromName = str_replace(["\r", "\n", '"'], '', (string) ($c['mail_from_name'] ?? 'Northcrest Bank'));
-    $headers = [
-        'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=UTF-8',
-        'From: "' . $fromName . '" <' . $from . '>',
+
+    // Reuse the sibling Veteran Logistics Group mail configuration.
+    // This file is server-private and must never be copied into this repository.
+    $legacyMailConfigPath = dirname(__DIR__, 2) . '/common-sections/email-secrets.php';
+    if (!is_file($legacyMailConfigPath)) {
+        error_log('Northcrest mail: shared mail configuration is unavailable.');
+        return false;
+    }
+
+    $mailConfig = require $legacyMailConfigPath;
+    if (!is_array($mailConfig)) {
+        error_log('Northcrest mail: shared mail configuration is invalid.');
+        return false;
+    }
+
+    $apiKey = trim((string) ($mailConfig['RESEND_API_KEY'] ?? ''));
+    $from = trim((string) ($mailConfig['NOREPLY_FROM_EMAIL'] ?? 'noreply@veteranlogisticsgroup.us'));
+    if ($apiKey === '' || !filter_var($from, FILTER_VALIDATE_EMAIL)) {
+        error_log('Northcrest mail: shared Resend credentials or sender are missing.');
+        return false;
+    }
+
+    $safeSubject = trim(str_replace(["\\r", "\\n"], '', $subject));
+    if ($safeSubject === '') {
+        return false;
+    }
+
+    $htmlBody = nl2br(nfc_e($body), false);
+    $payload = [
+        'from' => 'Northcrest Bank <' . $from . '>',
+        'to' => [$to],
+        'subject' => $safeSubject,
+        'text' => $body,
+        'html' => '<!doctype html><html lang="en"><body style="margin:0;padding:32px;background:#f4f7fb;font-family:Arial,sans-serif;color:#152943"><main style="max-width:600px;margin:auto;padding:32px;background:#fff;border:1px solid #dce5ef"><p style="font-weight:bold;letter-spacing:1px;color:#102b5c">NORTHCREST BANK</p><div style="font-size:15px;line-height:1.7">' . $htmlBody . '</div><p style="margin-top:32px;color:#68788d;font-size:12px">Northcrest Bank · Secure application portal</p></main></body></html>',
     ];
-    return @mail($to, $subject, $body, implode("\r\n", $headers));
+
+    $ch = curl_init('https://api.resend.com/emails');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_HTTPHEADER => [
+            'Authorization: Bearer ' . $apiKey,
+            'Content-Type: application/json',
+        ],
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+    ]);
+
+    $response = curl_exec($ch);
+    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
+    curl_close($ch);
+
+    if ($response === false || $httpCode < 200 || $httpCode >= 300) {
+        error_log('Northcrest mail: Resend delivery request failed (HTTP ' . $httpCode . ').' . ($curlError !== '' ? ' ' . $curlError : ''));
+        return false;
+    }
+
+    return true;
 }
 
 function nfc_render(string $title, string $content): void
