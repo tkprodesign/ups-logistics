@@ -8,11 +8,11 @@ function nfc_get_application(string $userId, bool $create = true): ?array
     $stmt->execute([$userId]);
     $app = $stmt->fetch();
 
-    if ($app && in_array($app['status'], ['draft', 'more_info_required'], true)) {
+    if ($app) {
         return $app;
     }
     if (!$create) {
-        return $app ?: null;
+        return null;
     }
 
     $id = nfc_uuid();
@@ -173,7 +173,7 @@ function nfc_submit_kyc(string $userId): void
 
 function nfc_admin_applications(): array
 {
-    return nfc_db()->query("SELECT a.id, a.status, a.submitted_at, a.created_at, u.name, u.email FROM kyc_applications a JOIN users u ON u.id = a.user_id ORDER BY CASE a.status WHEN 'submitted' THEN 0 WHEN 'under_review' THEN 1 WHEN 'more_info_required' THEN 2 ELSE 3 END, a.submitted_at ASC")->fetchAll();
+    return nfc_db()->query("SELECT a.id, a.status, a.submitted_at, a.created_at, u.name, u.email FROM kyc_applications a JOIN users u ON u.id = a.user_id WHERE a.status IN ('submitted', 'under_review', 'more_info_required') ORDER BY CASE a.status WHEN 'submitted' THEN 0 WHEN 'under_review' THEN 1 WHEN 'more_info_required' THEN 2 ELSE 3 END, a.submitted_at ASC")->fetchAll();
 }
 
 function nfc_admin_application(string $id): ?array
