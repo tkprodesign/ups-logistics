@@ -1,0 +1,51 @@
+name: Deploy Northcrest application to staging
+
+on:
+  push:
+    branches:
+      - northcrest/application-foundation
+    paths:
+      - "northcrest/.htaccess"
+      - "northcrest/index.php"
+      - "northcrest/app/**"
+      - "northcrest/assets/**"
+      - "northcrest/bin/**"
+      - "northcrest/private/.htaccess"
+      - "northcrest/storage/**"
+      - ".github/workflows/deploy-northcrest.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upload Northcrest application files only
+        env:
+          FTP_SERVER: \${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: \${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: \${{ secrets.FTP_PASSWORD }}
+          REMOTE_DIR: /nfs.22web.org/htdocs
+        run: |
+          set -euo pipefail
+          test -n "$FTP_SERVER"
+          test -n "$FTP_USERNAME"
+          test -n "$FTP_PASSWORD"
+
+          find northcrest -type f \
+            ! -path 'northcrest/database/*' \
+            ! -name 'README.md' \
+            -print0 |
+          while IFS= read -r -d '' file; do
+            remote_dir="$REMOTE_DIR/$(dirname "$file")"
+            echo "Uploading $file"
+            curl --silent --show-error --fail \
+              --user "$FTP_USERNAME:$FTP_PASSWORD" \
+              --ftp-create-dirs \
+              -T "$file" \
+              "ftp://$FTP_SERVER$remote_dir/"
+          done
