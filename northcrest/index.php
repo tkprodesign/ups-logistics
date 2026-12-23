@@ -236,7 +236,20 @@ try {
 } catch (Throwable $e) {
     if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['POST'], true) && session_status() === PHP_SESSION_ACTIVE) {
         nfc_flash('error', $e->getMessage());
-        $currentRoute = (string) ($_GET['r'] ?? 'home');\n        if (isset($_POST['application_id'])) {\n            $fallback = 'admin-view&id=' . rawurlencode((string) $_POST['application_id']);\n        } elseif (isset($_POST['step'])) {\n            $fallback = 'onboarding&step=' . (int) $_POST['step'];\n        } elseif (in_array($currentRoute, ['signup', 'login', 'verify-email', 'resend-verification'], true)) {\n            $fallback = $currentRoute === 'resend-verification' ? 'verify-email' : $currentRoute;\n        } elseif (in_array($currentRoute, ['upload-document'], true)) {\n            $fallback = 'onboarding&step=5';\n        } elseif (in_array($currentRoute, ['submit-application', 'admin-document-status', 'admin-decision'], true)) {\n            $fallback = $currentRoute === 'submit-application' ? 'dashboard' : 'admin';\n        } else {\n            $fallback = 'home';\n        }
+        $currentRoute = (string) ($_GET['r'] ?? 'home');
+        if (isset($_POST['application_id'])) {
+            $fallback = 'admin-view&id=' . rawurlencode((string) $_POST['application_id']);
+        } elseif (isset($_POST['step'])) {
+            $fallback = 'onboarding&step=' . (int) $_POST['step'];
+        } elseif (in_array($currentRoute, ['signup', 'login', 'verify-email', 'resend-verification'], true)) {
+            $fallback = $currentRoute === 'resend-verification' ? 'verify-email' : $currentRoute;
+        } elseif (in_array($currentRoute, ['upload-document'], true)) {
+            $fallback = 'onboarding&step=5';
+        } elseif (in_array($currentRoute, ['submit-application', 'admin-document-status', 'admin-decision'], true)) {
+            $fallback = $currentRoute === 'submit-application' ? 'dashboard' : 'admin';
+        } else {
+            $fallback = 'home';
+        }
         nfc_redirect($fallback);
     }
     http_response_code(http_response_code() >= 400 ? http_response_code() : 503);
