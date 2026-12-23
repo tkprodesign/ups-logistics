@@ -1,0 +1,31 @@
+name: Remove temporary Northcrest diagnostic
+
+on:
+  push:
+    branches:
+      - staging/northcrest-preview
+    paths:
+      - ".github/workflows/cleanup-northcrest-diag.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  remove-diagnostic:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove temporary diagnostic file from staging
+        env:
+          FTP_SERVER: \${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: \${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: \${{ secrets.FTP_PASSWORD }}
+          REMOTE_DIR: /nfs.22web.org/htdocs
+        run: |
+          set -euo pipefail
+          test -n "$FTP_SERVER"
+          test -n "$FTP_USERNAME"
+          test -n "$FTP_PASSWORD"
+          curl --silent --show-error --fail --ftp-method nocwd \
+            --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            --quote "DELE $REMOTE_DIR/northcrest/diag.php" \
+            "ftp://$FTP_SERVER$REMOTE_DIR/"
