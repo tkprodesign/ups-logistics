@@ -113,6 +113,18 @@ try {
         }
         $content = '<section class="panel narrow"><div class="eyebrow">Customer registration</div><h1 class="page-title">Create your application login</h1><p class="muted">Your email address will be verified before you can continue.</p><form method="post">' . nfc_csrf_field() . nfc_input('name', 'Full name', '', 'text', true) . nfc_input('email', 'Email address', '', 'email', true) . nfc_input('password', 'Password (minimum 12 characters)', '', 'password', true) . nfc_input('password_confirmation', 'Confirm password', '', 'password', true) . '<button class="button">Create account</button></form></section>';
         nfc_render('Create account', $content);
+    } elseif ($route === 'resend-verification') {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); throw new RuntimeException('Method not allowed.'); }
+        nfc_verify_csrf();
+        $email = strtolower(trim((string) ($_POST['email'] ?? '')));
+        $q = nfc_db()->prepare('SELECT id FROM users WHERE email = ? AND email_verified = 0 LIMIT 1');
+        $q->execute([$email]);
+        $pending = $q->fetch();
+        if ($pending) {
+            nfc_issue_verification_code($pending['id'], $email);
+        }
+        nfc_flash('success', 'If the address has an unverified Northcrest account, a fresh code has been sent.');
+        nfc_redirect('verify-email');
     } elseif ($route === 'verify-email') {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             nfc_verify_csrf();
@@ -242,7 +254,7 @@ try {
         } elseif (isset($_POST['step'])) {
             $fallback = 'onboarding&step=' . (int) $_POST['step'];
         } elseif (in_array($currentRoute, ['signup', 'login', 'verify-email', 'resend-verification'], true)) {
-            $fallback = $currentRoute === 'resend-verification' ? 'verify-email' : $currentRoute;
+            $fallback = in_array($currentRoute, ['signup', 'resend-verification'], true) ? 'verify-email' : $currentRoute;
         } elseif (in_array($currentRoute, ['upload-document'], true)) {
             $fallback = 'onboarding&step=5';
         } elseif (in_array($currentRoute, ['submit-application', 'admin-document-status', 'admin-decision'], true)) {
