@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+// Northcrest staging entry-point re-sync.
+
 require_once __DIR__ . '/app/Support.php';
 require_once __DIR__ . '/app/AuthService.php';
 require_once __DIR__ . '/app/KycService.php';
