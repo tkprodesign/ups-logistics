@@ -253,6 +253,8 @@ try {
             $fallback = 'admin-view&id=' . rawurlencode((string) $_POST['application_id']);
         } elseif (isset($_POST['step'])) {
             $fallback = 'onboarding&step=' . (int) $_POST['step'];
+        } elseif ($currentRoute === 'login' && !empty($_SESSION['pending_verification_email'])) {
+            $fallback = 'verify-email';
         } elseif (in_array($currentRoute, ['signup', 'login', 'verify-email', 'resend-verification'], true)) {
             $fallback = in_array($currentRoute, ['signup', 'resend-verification'], true) ? 'verify-email' : $currentRoute;
         } elseif (in_array($currentRoute, ['upload-document'], true)) {
