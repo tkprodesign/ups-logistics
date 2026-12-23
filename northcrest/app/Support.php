@@ -215,7 +215,7 @@ function nfc_send_email(string $to, string $subject, string $body): bool
         return false;
     }
 
-    $safeSubject = trim(str_replace(["\\r", "\\n"], '', $subject));
+    $safeSubject = trim(str_replace(["\r", "\n"], '', $subject));
     if ($safeSubject === '') {
         return false;
     }
