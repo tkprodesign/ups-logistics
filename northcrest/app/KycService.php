@@ -203,14 +203,28 @@ function nfc_admin_set_document_status(string $documentId, string $status, strin
     if (!in_array($status, ['verified', 'rejected', 'pending'], true)) {
         throw new InvalidArgumentException('Invalid document review status.');
     }
-    $stmt = nfc_db()->prepare('SELECT d.application_id, a.status FROM kyc_documents d JOIN kyc_applications a ON a.id = d.application_id WHERE d.id = ? LIMIT 1');
+
+    $pdo = nfc_db();
+    $stmt = $pdo->prepare('SELECT d.application_id, a.status FROM kyc_documents d JOIN kyc_applications a ON a.id = d.application_id WHERE d.id = ? LIMIT 1');
     $stmt->execute([$documentId]);
     $row = $stmt->fetch();
     if (!$row) {
         throw new RuntimeException('Document not found.');
     }
-    nfc_db()->prepare('UPDATE kyc_documents SET verification_status = ? WHERE id = ?')->execute([$status, $documentId]);
-    nfc_db()->prepare("INSERT INTO kyc_review_events (id, application_id, reviewer_id, event_type, from_status, to_status, reason) VALUES (?, ?, ?, 'document_review', ?, ?, ?)")->execute([nfc_uuid(), $row['application_id'], $reviewerId, $row['status'], $row['status'], 'Document status changed to ' . $status . '.']);
+    if (!in_array($row['status'], ['submitted', 'under_review', 'more_info_required'], true)) {
+        throw new RuntimeException('Documents can only be reviewed while the application is in the review queue.');
+    }
+
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare('UPDATE kyc_documents SET verification_status = ? WHERE id = ?')->execute([$status, $documentId]);
+        $pdo->prepare("INSERT INTO kyc_review_events (id, application_id, reviewer_id, event_type, from_status, to_status, reason) VALUES (?, ?, ?, 'document_review', ?, ?, ?)")
+            ->execute([nfc_uuid(), $row['application_id'], $reviewerId, $row['status'], $row['status'], 'Document status changed to ' . $status . '.']);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
 }
 
 function nfc_admin_decide(string $applicationId, string $reviewerId, string $decision, string $reason): void
@@ -219,31 +233,44 @@ function nfc_admin_decide(string $applicationId, string $reviewerId, string $dec
     if (!in_array($decision, $allowed, true)) {
         throw new InvalidArgumentException('Choose a valid review decision.');
     }
+
     $pdo = nfc_db();
     $stmt = $pdo->prepare('SELECT status, user_id FROM kyc_applications WHERE id = ? LIMIT 1');
     $stmt->execute([$applicationId]);
-    $current = $stmt->fetchColumn();
-    if (!$current || !in_array($current, ['submitted', 'under_review', 'more_info_required'], true)) {
+    $current = $stmt->fetch();
+    if (!$current || !in_array($current['status'], ['submitted', 'under_review', 'more_info_required'], true)) {
         throw new RuntimeException('This application is not available for review.');
     }
     if (in_array($decision, ['rejected', 'more_info_required'], true) && trim($reason) === '') {
         throw new InvalidArgumentException('Provide a reason for this decision.');
     }
+
     if ($decision === 'approved') {
-        $q = $pdo->prepare("SELECT COUNT(*) FROM kyc_documents WHERE application_id = ? AND verification_status = 'verified'");
-        $q->execute([$applicationId]);
-        $verified = (int) $q->fetchColumn();
-        $q = $pdo->prepare("SELECT COUNT(DISTINCT document_type) FROM kyc_documents WHERE application_id = ? AND verification_status = 'verified'");
-        $q->execute([$applicationId]);
-        if ($verified < 2 || (int) $q->fetchColumn() < 2) {
-            throw new RuntimeException('Verify at least one identity document and one proof-of-address document before approval.');
+        foreach (['identity_document', 'proof_of_address'] as $requiredType) {
+            $q = $pdo->prepare("SELECT COUNT(*) FROM kyc_documents WHERE application_id = ? AND document_type = ? AND verification_status = 'verified'");
+            $q->execute([$applicationId, $requiredType]);
+            if ((int) $q->fetchColumn() < 1) {
+                throw new RuntimeException('Verify an identity document and a proof-of-address document before approval.');
+            }
         }
     }
 
     $pdo->beginTransaction();
     try {
-        $pdo->prepare('UPDATE kyc_applications SET status = ?, reviewed_at = UTC_TIMESTAMP(), reviewed_by = ?, decision_reason = ? WHERE id = ?')->execute([$decision, $reviewerId, trim($reason) ?: null, $applicationId]);
-        $pdo->prepare('INSERT INTO kyc_review_events (id, application_id, reviewer_id, event_type, from_status, to_status, reason) VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([nfc_uuid(), $applicationId, $reviewerId, 'decision', $current, $decision, trim($reason) ?: null]);
+        $pdo->prepare('UPDATE kyc_applications SET status = ?, reviewed_at = UTC_TIMESTAMP(), reviewed_by = ?, decision_reason = ? WHERE id = ?')
+            ->execute([$decision, $reviewerId, trim($reason) ?: null, $applicationId]);
+
+        if ($decision === 'approved') {
+            $typeQuery = $pdo->prepare('SELECT account_type_code FROM kyc_employment_details WHERE application_id = ? LIMIT 1');
+            $typeQuery->execute([$applicationId]);
+            $accountType = $typeQuery->fetchColumn();
+            if (in_array($accountType, ['personal', 'business'], true)) {
+                $pdo->prepare('UPDATE users SET account_type = ? WHERE id = ?')->execute([$accountType, $current['user_id']]);
+            }
+        }
+
+        $pdo->prepare('INSERT INTO kyc_review_events (id, application_id, reviewer_id, event_type, from_status, to_status, reason) VALUES (?, ?, ?, ?, ?, ?, ?)')
+            ->execute([nfc_uuid(), $applicationId, $reviewerId, 'decision', $current['status'], $decision, trim($reason) ?: null]);
         $pdo->commit();
     } catch (Throwable $e) {
         $pdo->rollBack();
