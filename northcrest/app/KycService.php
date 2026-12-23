@@ -220,7 +220,7 @@ function nfc_admin_decide(string $applicationId, string $reviewerId, string $dec
         throw new InvalidArgumentException('Choose a valid review decision.');
     }
     $pdo = nfc_db();
-    $stmt = $pdo->prepare('SELECT status FROM kyc_applications WHERE id = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT status, user_id FROM kyc_applications WHERE id = ? LIMIT 1');
     $stmt->execute([$applicationId]);
     $current = $stmt->fetchColumn();
     if (!$current || !in_array($current, ['submitted', 'under_review', 'more_info_required'], true)) {
