@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+// Northcrest staging file re-sync.
+
 function nfc_config(): array
 {
     static $config;
